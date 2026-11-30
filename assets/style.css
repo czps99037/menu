@@ -1,0 +1,115 @@
+/* 小吃店線上菜單模板 — 共用樣式（換店只改 shop.json 的 theme） */
+:root {
+  --primary: #c8102e;
+  --s1: #7cc242; --s2: #5bb4e5; --s3: #f58220;
+  --ink: #222; --muted: #666; --line: #e6e1da;
+  --bg: #faf7f2; --card: #fff;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.55 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  padding-bottom: 96px;
+}
+.loading, .error { padding: 40px 16px; text-align: center; color: var(--muted); }
+.wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+
+/* 招牌 */
+.hero { background: var(--card); border-bottom: 1px solid var(--line); }
+.hero .wrap { padding-top: 22px; padding-bottom: 16px; }
+.hero h1 { margin: 0; font-size: 34px; letter-spacing: 2px; color: var(--primary); font-weight: 900; }
+.hero .tagline { margin: 4px 0 12px; color: var(--muted); font-size: 15px; }
+.stripes { display: flex; height: 8px; }
+.stripes span { flex: 1; }
+.status { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.status.open { background: #e7f6dd; color: #2f6b12; }
+.status.closed { background: #f1eeea; color: #7a5a4a; }
+.info { list-style: none; margin: 12px 0 0; padding: 0; font-size: 15px; }
+.info li { padding: 3px 0; display: flex; gap: 8px; }
+.info a { color: var(--ink); }
+.actions { display: flex; gap: 10px; margin-top: 14px; }
+.btn {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn.line { background: #06c755; color: #fff; border-color: #06c755; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 分類導覽 */
+.tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+.tabs .wrap::-webkit-scrollbar { display: none; }
+.tabs a {
+  flex: none; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600;
+}
+
+/* 菜單 */
+section.cat { padding-top: 18px; scroll-margin-top: 60px; }
+section.cat h2 { font-size: 20px; margin: 0 0 8px; }
+.item {
+  display: flex; align-items: center; gap: 12px; background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px;
+}
+.item .meta { flex: 1; min-width: 0; }
+.item .name { font-weight: 700; font-size: 18px; }
+.item .tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 6px; background: #fff1e6; color: #b5520c; font-size: 12px; font-weight: 700; vertical-align: 2px; }
+.item .price { color: var(--primary); font-weight: 800; }
+.item .opts { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.opt {
+  min-width: 44px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; font: inherit; font-size: 15px; cursor: pointer;
+}
+.opt[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); font-weight: 700; background: #fff5f6; }
+.qty { display: flex; align-items: center; gap: 6px; }
+.qty button {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+  font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink);
+}
+.qty button.add { background: var(--primary); color: #fff; border-color: var(--primary); }
+.qty .n { min-width: 20px; text-align: center; font-weight: 700; }
+
+.notice { margin: 20px 0; padding: 12px 14px; border-radius: var(--radius); background: #fff8e1; color: #6b5200; font-size: 15px; }
+
+/* 底部購物車列 */
+.cartbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card);
+  border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0,0,0,.06);
+}
+.cartbar .wrap { display: flex; align-items: center; gap: 12px; padding: 0; }
+.cartbar .sum { flex: 1; font-size: 15px; color: var(--muted); }
+.cartbar .sum b { color: var(--ink); font-size: 20px; }
+.cartbar .btn { flex: none; }
+
+/* 結帳面板 */
+.sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 20; display: none; }
+.sheet-bg.show { display: block; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; max-height: 92vh; overflow-y: auto;
+  background: var(--card); border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  transform: translateY(105%); transition: transform .25s ease;
+}
+.sheet.show { transform: none; }
+.sheet .wrap { padding: 0; }
+.sheet h3 { margin: 0 0 12px; font-size: 20px; }
+.sheet .close { float: right; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: var(--muted); }
+.lines { list-style: none; padding: 0; margin: 0 0 12px; }
+.lines li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.total { text-align: right; font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+label.field { display: block; margin-bottom: 12px; font-weight: 600; font-size: 15px; }
+label.field input, label.field select, label.field textarea {
+  display: block; width: 100%; margin-top: 4px; min-height: 46px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff;
+}
+textarea { resize: vertical; }
+pre.order {
+  white-space: pre-wrap; background: #f6f3ee; border-radius: 10px; padding: 12px; font: inherit; font-size: 15px; margin: 0 0 12px;
+}
+.stack { display: grid; gap: 10px; }
+.hint { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 28px 16px; }
