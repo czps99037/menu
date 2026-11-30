@@ -5,6 +5,8 @@
  *   - 同一品項多列 → 每列是一個可選規格（價格可不同，例：魯肉飯 小/大）
  *   - 規格用「／」分隔 → 同價可選規格（例：拉麵 乾／湯）
  *   - 備註寫「熱銷」「招牌」會顯示標籤
+ *   - 選填欄位「適用」：有填的列是「加料」，會顯示在符合的品項底下讓客人勾選，不單獨列出
+ *     寫分類名或品項名，用「／」分隔；前面加「-」表示排除（例：飯類／-白飯）
  */
 (function () {
   'use strict';
@@ -12,6 +14,7 @@
   var app = document.getElementById('app');
   var shop, groups = [], cart = {}; // cart key: itemId|opt → { item, opt, price, n }
   var chosen = {}; // itemId → 目前選的規格
+  var chosenAdd = {}; // itemId → { 加料索引: true }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -48,10 +51,19 @@
   }
 
   function buildMenu(rows) {
-    var cats = [], byCat = {}, byKey = {}, id = 0;
+    var cats = [], byCat = {}, byKey = {}, id = 0, addons = [];
     rows.forEach(function (r) {
       var cat = r['分類'] || '其他', name = r['品項'], price = Number(r['價格']);
       if (!name || isNaN(price)) return;
+      if (r['適用']) {
+        var rules = r['適用'].split(/[／\/]/).map(function (s) { return s.trim(); }).filter(Boolean);
+        addons.push({
+          label: name, price: price,
+          include: rules.filter(function (s) { return s[0] !== '-'; }),
+          exclude: rules.filter(function (s) { return s[0] === '-'; }).map(function (s) { return s.slice(1); })
+        });
+        return;
+      }
       if (!byCat[cat]) { byCat[cat] = { name: cat, items: [] }; cats.push(byCat[cat]); }
       var key = cat + '|' + name;
       var item = byKey[key];
@@ -74,6 +86,11 @@
         }
         it.opts = opts;
         chosen[it.id] = 0;
+        it.addons = addons.filter(function (a) {
+          var hit = function (s) { return s === c.name || s === it.name; };
+          return a.include.some(hit) && !a.exclude.some(hit);
+        });
+        chosenAdd[it.id] = {};
       });
     });
     return cats;
@@ -144,6 +161,15 @@
     updateBar();
   }
 
+  // 目前勾選的加料清單，以及「規格＋加料」組合鍵（同品項不同加料分開算）
+  function pickedAddons(it) {
+    return it.addons.filter(function (a, k) { return chosenAdd[it.id][k]; });
+  }
+  function comboKey(it) {
+    var ks = Object.keys(chosenAdd[it.id]).filter(function (k) { return chosenAdd[it.id][k]; }).sort();
+    return it.id + '|' + chosen[it.id] + '|' + ks.join(',');
+  }
+
   function itemHTML(it) {
     var sel = chosen[it.id], opt = it.opts[sel];
     var tag = /熱銷|招牌|推薦/.test(it.note) ? '<span class="tag">' + esc(it.note) + '</span>' : '';
@@ -159,7 +185,15 @@
       });
       h += '</div>';
     }
-    var n = (cart[it.id + '|' + sel] || {}).n || 0;
+    if (it.addons.length) {
+      h += '<div class="opts addons" role="group" aria-label="加料">';
+      it.addons.forEach(function (a, k) {
+        var on = !!chosenAdd[it.id][k];
+        h += '<button class="opt add-on" data-act="addon" data-k="' + k + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '＋') + esc(a.label) + ' $' + a.price + '</button>';
+      });
+      h += '</div>';
+    }
+    var n = (cart[comboKey(it)] || {}).n || 0;
     h += '</div><div class="qty">';
     if (n > 0) h += '<button data-act="dec" aria-label="減少">−</button><span class="n">' + n + '</span>';
     h += '<button class="add" data-act="inc" aria-label="加入' + esc(it.name) + '">+</button></div></div>';
@@ -188,9 +222,13 @@
     if (row) {
       var it = findItem(row.getAttribute('data-id'));
       if (act === 'opt') chosen[it.id] = Number(b.getAttribute('data-k'));
-      else {
-        var k = it.id + '|' + chosen[it.id], o = it.opts[chosen[it.id]];
-        var line = cart[k] || (cart[k] = { item: it, opt: o.label, price: o.price, n: 0 });
+      else if (act === 'addon') {
+        var ak = b.getAttribute('data-k');
+        chosenAdd[it.id][ak] = !chosenAdd[it.id][ak];
+      } else {
+        var k = comboKey(it), o = it.opts[chosen[it.id]], adds = pickedAddons(it);
+        var extra = adds.reduce(function (s, a) { return s + a.price; }, 0);
+        var line = cart[k] || (cart[k] = { item: it, opt: o.label, addons: adds, price: o.price + extra, n: 0 });
         line.n += act === 'inc' ? 1 : -1;
         if (line.n <= 0) delete cart[k];
       }
@@ -209,7 +247,10 @@
     document.getElementById('checkout').disabled = !c;
   }
 
-  function lineName(l) { return l.item.name + (l.opt ? '（' + l.opt + '）' : ''); }
+  function lineName(l) {
+    return l.item.name + (l.opt ? '（' + l.opt + '）' : '') +
+      (l.addons || []).map(function (a) { return '＋' + a.label; }).join('');
+  }
 
   function orderText(f) {
     var t = '【' + shop.name + ' 預訂自取】\n';

@@ -65,6 +65,8 @@ section.cat h2 { font-size: 20px; margin: 0 0 8px; }
   background: #fff; font: inherit; font-size: 15px; cursor: pointer;
 }
 .opt[aria-pressed="true"] { border-color: var(--primary); color: var(--primary); font-weight: 700; background: #fff5f6; }
+.opt.add-on { font-size: 14px; border-style: dashed; color: var(--muted); }
+.opt.add-on[aria-pressed="true"] { border-style: solid; color: #2f6b12; border-color: #7cc242; background: #f1faea; }
 .qty { display: flex; align-items: center; gap: 6px; }
 .qty button {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
