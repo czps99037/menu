@@ -347,6 +347,7 @@
     groups = buildMenu(parseCSV(res[1]));
     render();
   }).catch(function (err) {
-    app.innerHTML = '<p class="error">菜單載入失敗（' + esc(err.message) + '），請稍後再試或直接來電。</p>';
+    // 保留頁面原有的文字菜單，只在最上面加提示
+    app.insertAdjacentHTML('afterbegin', '<p class="error">線上預訂暫時無法使用（' + esc(err.message) + '），請直接來電。</p>');
   });
 })();
